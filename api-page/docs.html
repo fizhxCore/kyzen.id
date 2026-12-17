@@ -149,6 +149,12 @@
   .method{background:#fff;border-color:#fff;color:#000;}
   .field input:focus,.nav-search input:focus{border-color:#fff;}
   .copy-btn{width:100%;margin-bottom:8px;padding:10px;background:none;color:inherit;border:1px solid var(--border);border-radius:10px;font:inherit;cursor:pointer;}
+  .menu{max-width:960px;margin:0 auto;padding:0 14px 10px;display:flex;gap:8px;}
+  .menu a{padding:6px 14px;border:1px solid var(--border);border-radius:99px;font-size:13px;color:inherit;text-decoration:none;}
+  .menu a.on{background:#fff;border-color:#fff;color:#000;}
+  .guide h2{font-size:17px;margin:26px 0 8px;}
+  .guide p{margin:0 0 8px;line-height:1.6;}
+  .guide pre{background:#000;border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.6;}
 </style>
 </head>
 <body>
@@ -158,12 +164,13 @@
 <main id="main">
   <nav>
     <div class="nav-inner">
-      <div class="nav-brand"><span class="mark">K</span>KYZEN API<a href="/">← Home</a></div>
+      <div class="nav-brand"><span class="mark">K</span>KYZEN API</div>
       <div class="nav-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="searchInput" type="text" placeholder="Search endpoint...">
       </div>
     </div>
+    <div class="menu"><a href="/">Home</a><a href="/docs" class="on">Docs</a><a href="/panduan">Panduan</a></div>
   </nav>
 
   <div class="wrap">

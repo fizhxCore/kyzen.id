@@ -244,6 +244,7 @@ console.log(chalk.bgGreen.black(`Server started. Total Routes Loaded: ${totalRou
 // ========== MAIN ROUTES ==========
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "api-page", "index.html")));
 app.get("/docs", (req, res) => res.sendFile(path.join(__dirname, "api-page", "docs.html")));
+app.get("/panduan", (req, res) => res.sendFile(path.join(__dirname, "api-page", "panduan.html")));
 
 // ========== DEV DASHBOARD ==========
 app.get("/dev/dashboard", (req, res) => {

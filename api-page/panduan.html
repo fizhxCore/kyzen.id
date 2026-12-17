@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Coba langsung endpoint Kyzen API.">
+<title>KYZEN API — Try it out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --bg-elevated:#0d0d0d; --card:#111111; --card-hover:#151515;
+    --border:#262626; --border-hover:#3a3a3a;
+    --text:#fafafa; --text-secondary:#a1a1aa; --text-tertiary:#6b6b70;
+    --radius-lg:18px; --radius-md:14px; --radius-sm:8px; --ease:cubic-bezier(.4,0,.2,1);
+    --green:#4ade80; --red:#fca5a5;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter', -apple-system, sans-serif; font-size:15px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  code, pre, .mono{font-family:'JetBrains Mono', monospace;}
+  ::selection{background:var(--text);color:var(--bg);}
+  ::-webkit-scrollbar{height:8px;width:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}html{scroll-behavior:auto;}}
+
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+  main{opacity:0;transition:opacity 350ms var(--ease);}
+  main.show{opacity:1;}
+  #loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);font-size:13px;transition:opacity 300ms var(--ease);}
+  #loading.hide{opacity:0;pointer-events:none;}
+
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+  .nav-inner{max-width:960px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;}
+  .nav-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-0.02em;flex-shrink:0;}
+  .nav-brand .mark{width:22px;height:22px;border-radius:6px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+  .nav-brand a{color:var(--text-tertiary);font-weight:500;font-size:13px;margin-left:2px;}
+  .nav-search{flex:1;max-width:280px;margin-left:auto;position:relative;}
+  .nav-search input{
+    width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+    color:var(--text);font-family:inherit;font-size:13px;padding:8px 10px 8px 32px;outline:none;
+    transition:border-color 200ms var(--ease);
+  }
+  .nav-search input:focus{border-color:var(--border-hover);}
+  .nav-search input::placeholder{color:var(--text-tertiary);}
+  .nav-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-tertiary);pointer-events:none;}
+
+  .page-head{padding:36px 24px 8px;}
+  .page-head h1{font-size:26px;font-weight:800;letter-spacing:-0.02em;margin:0 0 6px;}
+  .page-head p{color:var(--text-secondary);font-size:13.5px;margin:0;}
+
+  .category-block{padding:20px 24px;border-bottom:1px solid var(--border);}
+  .category-title{font-size:16px;font-weight:700;letter-spacing:-0.01em;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .category-title .count{font-size:11.5px;color:var(--text-tertiary);font-weight:500;}
+
+  .endpoint{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;transition:border-color 200ms var(--ease);}
+  .endpoint:hover{border-color:var(--border-hover);}
+  .endpoint-head{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;flex-wrap:wrap;}
+  .method{font-family:'JetBrains Mono', monospace;font-size:11px;font-weight:600;letter-spacing:0.02em;padding:4px 9px;border-radius:6px;border:1px solid #1e3a5f;color:#93c5fd;flex-shrink:0;}
+  .ep-path{font-family:'JetBrains Mono', monospace;font-size:13px;color:var(--text);}
+  .ep-desc{color:var(--text-tertiary);font-size:12.5px;flex-basis:100%;}
+  @media(min-width:600px){.ep-desc{flex-basis:auto;margin-left:auto;}}
+  .chevron{margin-left:auto;flex-shrink:0;width:16px;height:16px;color:var(--text-tertiary);transition:transform 200ms var(--ease);}
+  @media(min-width:600px){.chevron{margin-left:0;}}
+  .endpoint.open .chevron{transform:rotate(180deg);}
+  .endpoint-body{display:none;border-top:1px solid var(--border);}
+  .endpoint.open .endpoint-body{display:block;}
+  .endpoint-body-inner{padding:18px;display:grid;grid-template-columns:1fr;gap:18px;}
+  @media(min-width:720px){.endpoint-body-inner{grid-template-columns:1fr 1fr;}}
+
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);margin-bottom:6px;}
+  .field label .req{color:var(--red);font-size:10px;}
+  .field label .opt{color:var(--text-tertiary);font-size:10px;}
+  .field input{
+    width:100%;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);
+    color:var(--text);font-family:'JetBrains Mono', monospace;font-size:12.5px;padding:9px 11px;outline:none;
+    transition:border-color 200ms var(--ease);
+  }
+  .field input:focus{border-color:var(--border-hover);}
+  .field input::placeholder{color:var(--text-tertiary);}
+
+  .try-btn{
+    width:100%;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;
+    background:var(--text);color:#0a0a0a;border:none;border-radius:var(--radius-sm);
+    padding:11px 0;cursor:pointer;margin-top:6px;
+    transition:background 200ms var(--ease), transform 200ms var(--ease);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .try-btn:hover{background:#e4e4e7;}
+  .try-btn:active{transform:scale(0.98);}
+  .try-btn:disabled{opacity:0.6;cursor:default;}
+  .spinner{
+    width:13px;height:13px;border-radius:50%;border:2px solid rgba(10,10,10,0.25);
+    border-top-color:#0a0a0a;animation:spin 0.7s linear infinite;display:none;
+  }
+  .try-btn.loading .spinner{display:block;}
+  .try-btn.loading .btn-text{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .result-panel{
+    background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);
+    min-height:160px;display:flex;align-items:center;justify-content:center;
+    padding:14px;overflow:hidden;
+  }
+  .result-panel .placeholder{color:var(--text-tertiary);font-size:12.5px;text-align:center;}
+  .result-panel img{max-width:100%;max-height:340px;border-radius:8px;display:block;}
+  .result-panel pre{
+    margin:0;font-size:12px;color:var(--red);white-space:pre-wrap;word-break:break-word;
+    width:100%;
+  }
+  .result-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--text-tertiary);}
+  .result-meta .status-ok{color:var(--green);}
+  .result-meta .status-err{color:var(--red);}
+  .dl-link{color:var(--text-secondary);}
+  .dl-link:hover{color:var(--text);}
+
+  #no-results{display:none;text-align:center;padding:50px 20px;color:var(--text-tertiary);font-size:13.5px;}
+
+  footer{padding:28px 24px 40px;color:var(--text-tertiary);font-size:12px;text-align:center;}
+  .wrap > .field{padding:0 !important;margin-top:16px;}
+  @media(max-width:599px){
+    .wrap{padding:0 14px;}
+    .nav-inner{flex-wrap:wrap;gap:10px;padding:12px 14px;}
+    .nav-search{max-width:none;flex-basis:100%;}
+    .page-head{padding:22px 0 0;}
+    .category-block{padding:18px 0;}
+    .endpoint{border-radius:14px;margin-bottom:10px;}
+    .endpoint-head{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 14px;}
+    .ep-path{overflow-wrap:anywhere;}
+    .ep-desc{grid-column:2;}
+    .chevron{grid-column:3;grid-row:1 / span 2;align-self:center;}
+    .endpoint-body-inner{padding:14px;}
+    .field input{font-size:16px;}
+  }
+  .nav-brand .mark{border-radius:8px;}
+  .category-title::before{content:"";width:4px;height:18px;background:#fff;}
+  .category-title .count{margin-left:auto;border:1px solid var(--border);border-radius:99px;padding:1px 10px;}
+  .endpoint{background:#000;}
+  .endpoint.open{border-color:#fff;}
+  .method{background:#fff;border-color:#fff;color:#000;}
+  .field input:focus,.nav-search input:focus{border-color:#fff;}
+  .copy-btn{width:100%;margin-bottom:8px;padding:10px;background:none;color:inherit;border:1px solid var(--border);border-radius:10px;font:inherit;cursor:pointer;}
+  .menu{max-width:960px;margin:0 auto;padding:0 14px 10px;display:flex;gap:8px;}
+  .menu a{padding:6px 14px;border:1px solid var(--border);border-radius:99px;font-size:13px;color:inherit;text-decoration:none;}
+  .menu a.on{background:#fff;border-color:#fff;color:#000;}
+  .guide h2{font-size:17px;margin:26px 0 8px;}
+  .guide p{margin:0 0 8px;line-height:1.6;}
+  .guide pre{background:#000;border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.6;}
+</style>
+<style>
+  .nav-inner{padding-left:14px;padding-right:14px;}
+  .guide{max-width:640px;margin:0 auto;padding:18px 14px 40px;}
+  .guide h1{font-size:26px;margin:4px 0 16px;}
+  .step{border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;background:#000;}
+  .step h2{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 0 8px;}
+  .step h2 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+  .step p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#aaa;}
+  .step code{background:#1a1a1a;border-radius:5px;padding:1px 5px;color:#fff;}
+  .step pre{margin:8px 0 0;background:#111;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .err{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;color:#aaa;}
+  .err b{color:#fff;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner"><div class="nav-brand"><span class="mark">K</span>KYZEN API</div></div>
+    <div class="menu"><a href="/">Home</a><a href="/docs">Docs</a><a href="/panduan" class="on">Panduan</a></div>
+</nav>
+<div class="guide">
+  <h1>Cara pakai API</h1>
+  <section class="step"><h2><i>1</i>Siapkan API key</h2><p>Endpoint <code>/canvas/</code> dan <code>/tools/</code> wajib pakai key, lewat header <code>x-api-key</code> atau <code>?apikey=</code>.</p></section>
+  <section class="step"><h2><i>2</i>Coba di browser</h2><pre><span class="base"></span>/tools/qr?text=halo&amp;apikey=KEY_KAMU</pre><p>Lebih gampang: isi form di Docs, lalu tap <code>Salin link</code>.</p></section>
+  <section class="step"><h2><i>3</i>Pakai curl</h2><pre>curl -H "x-api-key: KEY_KAMU" \
+"<span class="base"></span>/canvas/wq?text=halo" \
+-o hasil.png</pre></section>
+  <section class="step"><h2><i>4</i>Pakai di bot WA</h2><pre>const res = await fetch(
+  '<span class="base"></span>/canvas/wq?text=' + encodeURIComponent(teks),
+  { headers: { 'x-api-key': process.env.API_KEY } }
+)
+if (!res.ok) throw new Error('API ' + res.status)
+const image = Buffer.from(await res.arrayBuffer())
+await sock.sendMessage(m.chat, { image })</pre><p>Untuk hasil JSON (misalnya <code>/tools/igpost</code>), pakai <code>await res.json()</code>.</p></section>
+  <section class="step"><h2><i>5</i>Kalau error</h2><div class="err"><b>400</b><span>Parameter kurang atau salah</span><b>401</b><span>API key salah atau kosong</span><b>500/502</b><span>Server atau sumber datanya gagal</span></div></section>
+</div>
+<script>document.querySelectorAll(".base").forEach(e=>e.textContent=location.origin)</script>
+</body>
+</html>
