@@ -518,6 +518,29 @@
           }
         }
       }
+    },
+    "/tools/qr": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Buat QR code",
+        "parameters": [
+          {
+            "name": "text",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   }
 }
