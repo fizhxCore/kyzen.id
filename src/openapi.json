@@ -541,6 +541,29 @@
           }
         }
       }
+    },
+    "/tools/ttstiker": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Stiker dari komentar TikTok",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   }
 }
