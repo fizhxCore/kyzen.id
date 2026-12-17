@@ -126,6 +126,29 @@
   #no-results{display:none;text-align:center;padding:50px 20px;color:var(--text-tertiary);font-size:13.5px;}
 
   footer{padding:28px 24px 40px;color:var(--text-tertiary);font-size:12px;text-align:center;}
+  .wrap > .field{padding:0 !important;margin-top:16px;}
+  @media(max-width:599px){
+    .wrap{padding:0 14px;}
+    .nav-inner{flex-wrap:wrap;gap:10px;padding:12px 14px;}
+    .nav-search{max-width:none;flex-basis:100%;}
+    .page-head{padding:22px 0 0;}
+    .category-block{padding:18px 0;}
+    .endpoint{border-radius:14px;margin-bottom:10px;}
+    .endpoint-head{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 14px;}
+    .ep-path{overflow-wrap:anywhere;}
+    .ep-desc{grid-column:2;}
+    .chevron{grid-column:3;grid-row:1 / span 2;align-self:center;}
+    .endpoint-body-inner{padding:14px;}
+    .field input{font-size:16px;}
+  }
+  .nav-brand .mark{border-radius:8px;}
+  .category-title::before{content:"";width:4px;height:18px;background:#fff;}
+  .category-title .count{margin-left:auto;border:1px solid var(--border);border-radius:99px;padding:1px 10px;}
+  .endpoint{background:#000;}
+  .endpoint.open{border-color:#fff;}
+  .method{background:#fff;border-color:#fff;color:#000;}
+  .field input:focus,.nav-search input:focus{border-color:#fff;}
+  .copy-btn{width:100%;margin-bottom:8px;padding:10px;background:none;color:inherit;border:1px solid var(--border);border-radius:10px;font:inherit;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -149,6 +172,7 @@
       <p>Isi parameter di bawah terus klik <strong>Send Request</strong> — hasilnya langsung muncul, nggak perlu nulis kode.</p>
     </div>
 
+    <div class="field" style="padding:0 24px"><label>API Key</label><input type="password" id="apiKey" placeholder="Isi API key"></div>
     <div id="categoryList"></div>
     <div id="no-results">Tidak ada endpoint yang cocok dengan pencarian.</div>
 
@@ -204,6 +228,7 @@
               <div class="endpoint-body-inner">
                 <div>
                   ${fields || '<p style="font-size:12.5px;color:var(--text-tertiary);margin:0 0 10px;">Endpoint ini nggak butuh parameter.</p>'}
+                  <button type="button" class="copy-btn" data-copy="${i}">Salin link</button>
                   <button class="try-btn" data-try="${i}">
                     <span class="spinner"></span>
                     <span class="btn-text">Send Request</span>
@@ -247,7 +272,7 @@
 
     const start = performance.now();
     try {
-      const res = await fetch(url, { method });
+      const res = await fetch(url, { method, headers: { "x-api-key": document.getElementById("apiKey").value.trim() } });
       const ms = Math.round(performance.now() - start);
       const contentType = res.headers.get("content-type") || "";
 
@@ -328,5 +353,19 @@
 })();
 </script>
 
+<script>
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const card = b.closest(".endpoint");
+  const q = new URLSearchParams();
+  card.querySelectorAll("input[data-param]").forEach(i => { if (i.value.trim()) q.set(i.dataset.param, i.value.trim()); });
+  if (document.getElementById("apiKey").value.trim()) q.set("apikey", "KEY_KAMU");
+  const link = location.origin + card.dataset.path + (q.size ? "?" + q : "");
+  try { await navigator.clipboard.writeText(link); b.textContent = "Tersalin ✓"; }
+  catch { b.textContent = "Gagal menyalin"; }
+  setTimeout(() => b.textContent = "Salin link", 1500);
+});
+</script>
 </body>
 </html>

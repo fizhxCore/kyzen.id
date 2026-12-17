@@ -85,7 +85,7 @@ app.use(authMw.apiKeyCheckMiddleware);
 
 // ========== STATIC FILES ==========
 app.use("/", express.static(path.join(__dirname, "api-page")));
-app.use("/src", express.static(path.join(__dirname, "src")));
+app.get(["/src/openapi.json", "/src/icon.jpg"], (req, res) => res.sendFile(path.join(__dirname, req.path)));
 
 // ========== LOAD OPENAPI ==========
 const openApiPath = path.join(__dirname, "./src/openapi.json");

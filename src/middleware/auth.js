@@ -14,12 +14,12 @@ const API_KEYS_SET = "apikeys:all";
 
 // Endpoint yang wajib pakai API key (kosongin dulu — semua endpoint canvas publik.
 // Tinggal isi lagi kalau nanti ada endpoint baru yang perlu diproteksi)
-const PROTECTED_PREFIXES = [];
+const PROTECTED_PREFIXES = ["/canvas/", "/tools/"];
 const PROTECTED_EXACT = [];
 
 function isProtectedRoute(reqPath) {
     if (PROTECTED_EXACT.includes(reqPath)) return true;
-    return PROTECTED_PREFIXES.some((p) => reqPath.startsWith(p));
+    return PROTECTED_PREFIXES.some((p) => reqPath.toLowerCase().startsWith(p));
 }
 
 function generateApiKey() {
@@ -58,6 +58,7 @@ async function revokeApiKey(key) {
 
 async function validateApiKey(key) {
     if (!key) return false;
+    if (process.env.API_KEY && key === process.env.API_KEY) return true;
     const data = await redis.redisSafeGet(`apikey:${key}`, null);
     if (!data || typeof data !== "object") return false;
 
